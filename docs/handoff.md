@@ -1,0 +1,66 @@
+# Android foundation handoff
+
+## Implemented locally
+
+One native Compose activity, five primary areas, a shared catalog detail view and an offline Home-to-API journey. The catalog displays enabled entries dynamically. Navigation remembers the selected area and detail across activity recreation. System Back returns from a detail to its originating area. Settings stores theme choice in private SharedPreferences.
+
+The app has no internet permission. A browser handles explicit external actions. The sample observation and excerpt share a single bundled source. The numeric block height and UTC date come from the fixture. There is no live refresh.
+
+## Reuse and decisions
+
+Paths below are relative to the Oxyon parent directory.
+
+| Input | Use |
+|---|---|
+| Oxyon-WEBSITE/oxyon-io-site/src/data/ecosystem.json | Existing IDs, names, summaries and company paths for four public products. Mobile CTA and display metadata are in tools/catalog.mjs. |
+| Oxyon-WEBSITE/oxyon-io-site/worker/v1.mjs | Basis for the additional public head API detail. The Hub lists no pricing or guaranteed quotas. |
+| Oxyon-WEBSITE/oxyon-io-site/tests/fixtures/api-v1/head.json | Archived observation and source of the example response fields. |
+| Oxyon-WEBSITE/oxyon-io-site/src/static/assets/logo-mark.png | Bundled company mark. |
+| Pulse-Blitz(name-pending)/gradle/wrapper and app/build.gradle.kts | Wrapper and native build precedent. Hub has its own app ID and build configuration. |
+
+The Forge is planned. Its presentations establish a possible future for independent builders. The first release has no Forge listing. Paid developer API access is a future offering. Service ownership, entitlement, pricing and checkout are undecided. Android foundation decisions include minSdk 26, target 36, working ID io.oxyon.hub and no notifications or authentication.
+
+## Verification
+
+Executed **node tools/catalog.mjs --write** followed by **node tools/catalog.mjs**. Five entries and the Mainnet fixture matched. The source fixture is packaged verbatim. Review it before any refresh.
+
+The Android build could not start in the managed environment. Launching the installed Android Studio Java executable returned Access is denied and the configured Android SDK platform directory was inaccessible. No APK or device result was produced. HubTest includes the offline navigation journey, catalog rendering and destination validation.
+
+## Next checkpoint
+
+1. Run assembleDebug and connectedDebugAndroidTest in an Android-capable environment. Verify TalkBack, large text, rotation, theme persistence and external-browser return on a small device. Record actual results.
+2. Review the first journey with the owner. Confirm package naming, product CTA wording and current test-track eligibility.
+3. Verify deployed public API schemas, freshness and browser destinations before integrating live reads. The current archive remains visible offline. Add package-specific launches only after verifying package identity and release fallback.
+4. Remote registry delivery, Play release work, signup changes, paid access and the Forge are outside this local foundation.
+
+A prospective oxyon-skills contribution is the catalog-registration procedure. Validate a real additional entry and its device behavior before proposing it upstream.
+
+## Oxyon Companion — internal Android testing
+
+The producer companion from discovery now has a debug build. Source is in ../pet-oxyon/android. From the Oxyon-App directory the saved artifact is ../../releases/oxyon-companion-android/debug-0.1.0-20261122/oxyon-companion-0.1.0-debug.apk (SHA-256 df87535a830b03ad0ce0d854eed86fa695384e7361c290e432e6e2e4568cc871). The local lint XML lists 20 warnings and zero errors. The November 8 BUILD-STATUS.md predates this artifact. First physical-device validation is pending.
+
+The user chooses and names one of four pets and follows a public Mainnet/Pi or Sequence/Windows producer snapshot without a password. The app maintains a 50-entry diary and provides a widget and optional overlay. Its block celebration rules suppress stale observations, duplicates, first snapshots and network changes. These capabilities and permissions belong to Companion. For the first phone test, verify startup and naming, switch public feeds, confirm a fresh baseline without a celebration, and check diary and widget persistence after relaunch.
+
+Keep Companion out of the public Hub projection until the product owner confirms public availability and an approved destination. Its current debug application ID is com.oxyon.companion. Before distribution, decide the final ID (candidate io.oxyon.companion), private source repository and release scope for overlay/service permissions. The existing APK can be tested under its current ID. Owner reports no project backup; confirm a recoverable source backup before package or release changes. The successful Companion build is a lead for reproducing the Hub build environment; Hub still requires its own assembly and device evidence.
+## 2026-11-22 engineering sprint
+
+Hub has a graphite/champagne dark palette, chalk/bronze light palette, the owner-supplied mark, and a symbol-only adaptive launcher resource. Home and API detail still load one bundled observation. The Kotlin decoder checks the network against the observation metadata and supplies the visible network label. The original Hub tree had no Git metadata, branch or commit. Before edits, .local/baselines/a614ccc0c41c487680a469b6a6a51b0d held verified source ZIPs for Hub (47 files) and Companion (86 files). Generated builds, local SDK paths, keystores and machine caches were excluded.
+
+Companion gained Git history and live producer following during the sprint. The second baseline is main at fe413afe51121621603f30c92db936142db6ab5d, clean and one commit ahead of its remote-tracking branch when inspected. The source ZIP and Git bundle are in .local/baselines/. The integrated source is in companion-dev on sprint/producer-habitat. Its android/SPRINT-HANDOFF.md describes new behavior, new tests and limits. The apps keep separate package IDs and permission sets.
+
+### Executed validation
+
+- node tools/catalog.mjs verified the five generated entries and archived fixture.
+- Compiled the actual Catalog.kt and tools/HubCatalogCheck.kt with the cached Kotlin JVM compiler. Ran io.oxyon.hub.HubCatalogCheckKt. Offline network, block, timestamp, excerpt, catalog destinations and invalid inputs passed.
+- Companion host tests passed: WinRulesTest (13), PublicRulesTest (21), MomentsTest (24), and StoreFlowTest (17). Ran node --test in companion-dev (21 passed).
+- AAPT2 compile --dir app/src/main/res and its Companion equivalent both succeeded. docs/sprint-evidence/launcher-mask-study.png is a visual mask study of the icon, not a device screenshot.
+- Hub assembleDebug, lintDebug and connectedDebugAndroidTest stopped at SDK discovery. The alternate provisioned JDK 21 could run Gradle 9.6. The SDK and adb under the configured Android home returned Access denied. Companion Gradle 9.9 also failed generating version-catalog classes; its stack trace reports a JDK zip filesystem access exception. A short Gradle home and a writable Gradle distribution copy were tried. See docs/sprint-evidence.
+- Existing Companion APKs are baseline evidence only. The original has SHA-256 df87535a830b03ad0ce0d854eed86fa695384e7361c290e432e6e2e4568cc871. The v2-live APK has SHA-256 bc850d59491a3ebe0c1a3ab5db0d97fa90df7e1bb38dfe3eef1946fd48210e54. No updated APK was produced. No phone or emulator execution was verified. Three AVD definitions were visible; that does not establish an available running device.
+
+### Remaining release gates
+
+Build both checkouts with Android SDK 36/37 and run lint. Compare the integrated Companion report with the 22-warning live baseline (the earlier report had 20). Run HubTest, fresh/upgrade installation, large fonts, TalkBack, rotation, saved themes, both-theme screenshots, airplane-mode Home-to-API, online browser handoff and return. Complete Companion's separate widget/overlay and physical-network checklist before merging. APK publication, production services and Wallet remain outside this sprint.
+
+### Build acceptance recheck
+
+The integrated Companion checkout was clean at f6522ad and its portable bundle verified against fe413afe. The 75 compiled host-side Java checks, 21 Node tests and Hub catalog check passed again. The Windows build-verification entry point is python tools/verify_android_build.py --sdk <SDK-directory>. It runs each project wrapper, reads the new debug output metadata, checks the packaged application ID and debug flag, verifies the APK signature and reports its SHA-256 and lint warning count. Its preflight was exercised here and stopped with Errno 13 reading platforms/android-36/android.jar. The post-build checks still need a successful SDK-enabled run. The configured adb executable is inaccessible as well. No new APK or installation resulted from this recheck.

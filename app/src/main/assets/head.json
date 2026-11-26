@@ -1,0 +1,84 @@
+{
+ "meta": {
+  "net": "mainnet",
+  "source": "observed",
+  "generatedAt": 1794720962872
+ },
+ "net": "mainnet",
+ "generatedAt": 1794720962862,
+ "head": {
+  "n": 2089157,
+  "hash": "ea76b17d9b7bce283aab1f01504d1c7dc6460a08fae9e58a0a7bae8b167d69ae",
+  "producer": "a9304753eade52dd22b1a6fc519b571a4dc2653e",
+  "epoch": 1794720890105,
+  "txs": 1
+ },
+ "pace": {
+  "last10m": 58,
+  "last1h": 400,
+  "perDayEstimate": 9694
+ },
+ "blockTime": {
+  "meanMs": 8912,
+  "medianMs": 8476,
+  "fastestMs": 5277,
+  "slowestMs": 20263,
+  "sample": 100
+ },
+ "producers": {
+  "active10m": 11,
+  "active1h": 11,
+  "last1h": [
+   {
+    "producer": "fb4c535221f91c1811bd42f70b6ec305aa658551",
+    "blocks": 62
+   },
+   {
+    "producer": "a9304753eade52dd22b1a6fc519b571a4dc2653e",
+    "blocks": 61
+   },
+   {
+    "producer": "2152e6aec996742fb6e52ae1aad87bd44f2ccc91",
+    "blocks": 52
+   }
+  ],
+  "last100": [
+   {
+    "producer": "a9304753eade52dd22b1a6fc519b571a4dc2653e",
+    "blocks": 23
+   },
+   {
+    "producer": "2152e6aec996742fb6e52ae1aad87bd44f2ccc91",
+    "blocks": 15
+   },
+   {
+    "producer": "ca08120874f071739d932b24da41cc13299123b3",
+    "blocks": 14
+   }
+  ]
+ },
+ "txs": {
+  "last1h": 478
+ },
+ "observed": {
+  "low": 2079158,
+  "high": 2089157,
+  "count": 10000,
+  "since": 1794632351965
+ },
+ "upstream": {
+  "lastOk": null,
+  "lastError": null,
+  "lastErrorAt": null,
+  "lastTickAt": null,
+  "tickError": null,
+  "tickErrorAt": null
+ },
+ "usage": {
+  "day": "2026-11-15",
+  "rowsRead": 403,
+  "rowsWritten": 0,
+  "statements": 7
+ },
+ "live": false
+}

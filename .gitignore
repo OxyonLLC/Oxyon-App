@@ -1,0 +1,12 @@
+.gradle/
+.kotlin/
+local.properties
+**/build/
+*.jks
+*.keystore
+.local/
+# Oxy (the producer companion) lives in OxyonLLC/Pet-Oxyon, not here
+companion-dev/
+companion-preview/
+docs/sprint-evidence/*.bundle
+brand/*.zip

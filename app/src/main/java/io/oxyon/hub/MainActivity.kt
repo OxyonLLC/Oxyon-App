@@ -1,0 +1,191 @@
+package io.oxyon.hub
+
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val catalog = loadCatalog(this)
+        val prefs = getSharedPreferences("appearance", MODE_PRIVATE)
+        setContent {
+            var theme by remember { mutableStateOf(prefs.getString("theme", "System") ?: "System") }
+            val dark = theme == "Dark" || (theme == "System" && isSystemInDarkTheme())
+            val graphite = Color(0xFF151719)
+            val carbon = Color(0xFF222528)
+            val champagne = Color(0xFFD8B781)
+            val chalk = Color(0xFFF4F2EE)
+            val bronze = Color(0xFF71532B)
+            MaterialTheme(colorScheme = if (dark) darkColorScheme(
+                primary = champagne,
+                onPrimary = graphite,
+                background = graphite,
+                surface = graphite,
+                onBackground = chalk,
+                onSurface = chalk,
+                surfaceContainer = carbon,
+                surfaceContainerLow = carbon,
+                surfaceVariant = carbon,
+                onSurfaceVariant = chalk,
+                secondaryContainer = bronze,
+                onSecondaryContainer = chalk)
+                else lightColorScheme(
+                primary = bronze,
+                onPrimary = chalk,
+                background = chalk,
+                surface = chalk,
+                onBackground = graphite,
+                onSurface = graphite,
+                surfaceContainer = chalk,
+                surfaceContainerLow = chalk,
+                surfaceVariant = chalk,
+                onSurfaceVariant = graphite,
+                secondaryContainer = champagne,
+                onSecondaryContainer = graphite)) {
+                Hub(catalog, theme, { theme = it; prefs.edit().putString("theme", it).apply() }, ::openPage)
+            }
+        }
+    }
+
+    private fun openPage(path: String) {
+        val url = companyUrl(path) ?: return
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, "No browser available to open oxyon.io.", Toast.LENGTH_LONG).show()
+        }
+    }
+}
+
+private val areas = listOf("Home" to Icons.Default.Home, "Explore" to Icons.Default.Search,
+    "Network" to Icons.Default.Info, "Community" to Icons.Default.Face, "Settings" to Icons.Default.Settings)
+
+@Composable
+private fun Hub(catalog: Catalog, theme: String, setTheme: (String) -> Unit, open: (String) -> Unit) {
+    var area by rememberSaveable { mutableStateOf("Home") }
+    var detailId by rememberSaveable { mutableStateOf<String?>(null) }
+    val detail = catalog.entries.find { it.id == detailId }
+    val api = catalog.entries.find { it.id == "xl1-head-api" }
+    BackHandler(enabled = detail != null || area != "Home") {
+        if (detail != null) detailId = null else area = "Home"
+    }
+    Scaffold(bottomBar = {
+        NavigationBar {
+            areas.forEach { (name, icon) ->
+                NavigationBarItem(selected = name == area, onClick = { area = name; detailId = null },
+                    label = { Text(name, maxLines = 1) }, alwaysShowLabel = false,
+                    icon = { Icon(icon, contentDescription = if (area == name) null else name) })
+            }
+        }
+    }) { padding ->
+        key(area, detailId) {
+            Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
+                .padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (detail != null) {
+                    TextButton(onClick = { detailId = null }) { Text("Back to " + area) }
+                    Text(detail.category, style = MaterialTheme.typography.labelLarge)
+                    Title(detail.name)
+                    Text(detail.status, color = MaterialTheme.colorScheme.primary)
+                    Text(detail.description)
+                    if (detail.id == api?.id) {
+                        Text("Example request")
+                        Text("GET " + detail.path, fontFamily = FontFamily.Monospace)
+                        Text("Archived response excerpt · " + catalog.observation.date)
+                        Text(catalog.observation.response, fontFamily = FontFamily.Monospace)
+                        Text("Coverage: Mainnet and Sequence. Usage limits and service guarantees are unconfirmed.")
+                    }
+                    Link(detail.action, detail.path, open)
+                } else when (area) {
+                    "Home" -> {
+                        Image(painterResource(R.drawable.oxyon), "Oxyon", Modifier.size(68.dp))
+                        Title("Oxyon")
+                        Text("We build tools for exploring networks and checking the evidence behind a claim.")
+                        Snapshot(catalog.observation)
+                        api?.let { Button(onClick = { detailId = it.id }) { Text("Explore the chain head API") } }
+                        TextButton(onClick = { area = "Explore" }) { Text("Browse the ecosystem") }
+                    }
+                    "Explore" -> {
+                        Title("Explore")
+                        catalog.entries.forEach { item ->
+                            OutlinedCard(onClick = { detailId = item.id }, modifier = Modifier.fillMaxWidth()) {
+                                Column(Modifier.padding(16.dp)) {
+                                    Text(item.name, style = MaterialTheme.typography.titleLarge)
+                                    Text(item.category + " · " + item.status)
+                                }
+                            }
+                        }
+                    }
+                    "Network" -> {
+                        Title("Network")
+                        Snapshot(catalog.observation)
+                        Link("Open Chain Viewer", "/xl1/", open)
+                        api?.let { TextButton(onClick = { detailId = it.id }) { Text("Inspect the API example") } }
+                    }
+                    "Community" -> {
+                        Title("Community")
+                        Text("WinLEW is the community where Oxyon projects have been tried and tested.")
+                        Link("Meet WinLEW", "/winlew/", open)
+                        Link("Updates and early access", "/form/", open)
+                        Text("Programs have separate access requirements. The website handles signup choices.")
+                    }
+                    "Settings" -> {
+                        Title("Account & Settings")
+                        Text("Appearance", style = MaterialTheme.typography.titleMedium)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("System", "Light", "Dark").forEach {
+                                FilterChip(selected = theme == it, onClick = { setTheme(it) }, label = { Text(it) })
+                            }
+                        }
+                        Text("Privacy", style = MaterialTheme.typography.titleMedium)
+                        Text("Browse without an account. Your theme stays on this device. External links open outside the app.")
+                        Link("Company information", "/about/", open)
+                        Text("Oxyon · 0.1.0")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Title(value: String) = Text(value, style = MaterialTheme.typography.headlineLarge)
+
+@Composable
+private fun Snapshot(sample: Observation) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("XL1 ${sample.network} · Archived observation", style = MaterialTheme.typography.labelLarge)
+            Text("Block " + sample.height, style = MaterialTheme.typography.headlineMedium)
+            Text("Observed " + sample.date)
+            Text("Source: Oxyon Chain Viewer API fixture")
+        }
+    }
+}
+
+@Composable
+private fun Link(label: String, path: String, open: (String) -> Unit) {
+    if (companyUrl(path) != null) OutlinedButton(onClick = { open(path) }) { Text(label) }
+}
