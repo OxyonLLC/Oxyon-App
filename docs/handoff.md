@@ -64,3 +64,15 @@ Build both checkouts with Android SDK 36/37 and run lint. Compare the integrated
 ### Build acceptance recheck
 
 The integrated Companion checkout was clean at f6522ad and its portable bundle verified against fe413afe. The 75 compiled host-side Java checks, 21 Node tests and Hub catalog check passed again. The Windows build-verification entry point is python tools/verify_android_build.py --sdk <SDK-directory>. It runs each project wrapper, reads the new debug output metadata, checks the packaged application ID and debug flag, verifies the APK signature and reports its SHA-256 and lint warning count. Its preflight was exercised here and stopped with Errno 13 reading platforms/android-36/android.jar. The post-build checks still need a successful SDK-enabled run. The configured adb executable is inaccessible as well. No new APK or installation resulted from this recheck.
+
+## 2026-11-26: 0.2.0, first device-verified build (Claude, owner: "go, two apps")
+
+- **Ownership.** The owner handed the Hub to Claude. Repo: OxyonLLC/Oxyon-App (private), first commit d9dc449 = the tree as handed over. Oxy stays a **separate app** (owner decision): companion-dev is retired; its habitat sprint (355edf7, f6522ad) is merged into OxyonLLC/Pet-Oxyon main (4990e13, Oxy 0.4.0 de0f55d). companion-dev/ and companion-preview/ are git-ignored here.
+- **Live data.** Home shows the live Mainnet head and Network both networks, from `https://oxyon.io/api/xl1/v1/{net}/head` (schema oxyon.xl1.api.head.v1), refreshed every 30 s: block, producer, age, blocks and active producers in the last hour, top 3 producers (link to /xl1/producer/?a=…&net=…), source + "updated … ago", and a Stale state after 5 minutes. Offline or on error it falls back to the archived observation and says "Live data unavailable". New INTERNET permission; nothing about the user is sent. Query links come only from `blockUrl`/`producerUrl` (checked parts); `companyUrl` still rejects every query.
+- **Theme.** surfaceContainerHigh/Highest set in both schemes (cards showed Material's default lavender).
+- **Build/test, actually run** (Windows laptop, Android Studio JBR, SDK 36, emulator Pixel_10_Pro_XL API 36):
+  - `gradlew :app:assembleDebug` passed (first build needs the network for dependencies; `--offline` fails on a fresh cache).
+  - `gradlew :app:connectedDebugAndroidTest` passed **3/3** (offlineJourney, trustedDestinations, liveHeadDecoder). It needed `espresso-core:3.7.0` and runner 1.7.0: older Espresso calls `InputManager.getInstance()`, which recent Android removed.
+  - `node tools/catalog.mjs`: 5 entries + fixture verified.
+  - Seen on the emulator: Home live in light mode, Network in dark mode, airplane mode fallback. Medium_Phone AVD has a screen lock; use Pixel_10_Pro_XL.
+- **Not done / next:** physical phone, TalkBack, large text, rotation; Play listing, signing and the final app ID stay with the owner.

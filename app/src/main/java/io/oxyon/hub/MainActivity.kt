@@ -24,6 +24,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,6 +56,8 @@ class MainActivity : ComponentActivity() {
                 surfaceContainer = carbon,
                 surfaceContainerLow = carbon,
                 surfaceVariant = carbon,
+                surfaceContainerHigh = carbon,
+                surfaceContainerHighest = carbon,
                 onSurfaceVariant = chalk,
                 secondaryContainer = bronze,
                 onSecondaryContainer = chalk)
@@ -62,16 +71,21 @@ class MainActivity : ComponentActivity() {
                 surfaceContainer = chalk,
                 surfaceContainerLow = chalk,
                 surfaceVariant = chalk,
+                surfaceContainerHigh = Color(0xFFEAE6DF),
+                surfaceContainerHighest = Color(0xFFEAE6DF),
                 onSurfaceVariant = graphite,
                 secondaryContainer = champagne,
                 onSecondaryContainer = graphite)) {
-                Hub(catalog, theme, { theme = it; prefs.edit().putString("theme", it).apply() }, ::openPage)
+                Hub(catalog, theme, { theme = it; prefs.edit().putString("theme", it).apply() }, ::openPage, ::openUrl)
             }
         }
     }
 
-    private fun openPage(path: String) {
-        val url = companyUrl(path) ?: return
+    private fun openPage(path: String) { openUrl(companyUrl(path) ?: return) }
+
+    /** Only oxyon.io links built by companyUrl, blockUrl or producerUrl reach here. */
+    private fun openUrl(url: String) {
+        if (!url.startsWith("$API_ORIGIN/")) return
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
         } catch (_: ActivityNotFoundException) {
@@ -84,7 +98,23 @@ private val areas = listOf("Home" to Icons.Default.Home, "Explore" to Icons.Defa
     "Network" to Icons.Default.Info, "Community" to Icons.Default.Face, "Settings" to Icons.Default.Settings)
 
 @Composable
-private fun Hub(catalog: Catalog, theme: String, setTheme: (String) -> Unit, open: (String) -> Unit) {
+private fun Hub(catalog: Catalog, theme: String, setTheme: (String) -> Unit, open: (String) -> Unit, openUrl: (String) -> Unit) {
+    // Live heads for both networks, refreshed every 30 s while the app is open. null = not read yet or failed.
+    val heads = remember { mutableStateMapOf<String, Head>() }
+    var failed by remember { mutableStateOf(false) }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            var anyOk = false
+            for (net in NETWORKS) {
+                val head = withContext(Dispatchers.IO) { runCatching { fetchHead(net) }.getOrNull() }
+                if (head != null) { heads[net] = head; anyOk = true }
+            }
+            failed = !anyOk
+            now = System.currentTimeMillis()
+            repeat(30) { delay(1000); now = System.currentTimeMillis() }
+        }
+    }
     var area by rememberSaveable { mutableStateOf("Home") }
     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
     val detail = catalog.entries.find { it.id == detailId }
@@ -123,7 +153,7 @@ private fun Hub(catalog: Catalog, theme: String, setTheme: (String) -> Unit, ope
                         Image(painterResource(R.drawable.oxyon), "Oxyon", Modifier.size(68.dp))
                         Title("Oxyon")
                         Text("We build tools for exploring networks and checking the evidence behind a claim.")
-                        Snapshot(catalog.observation)
+                        heads["mainnet"]?.let { LiveHead(it, now, openUrl) } ?: Snapshot(catalog.observation, failed)
                         api?.let { Button(onClick = { detailId = it.id }) { Text("Explore the chain head API") } }
                         TextButton(onClick = { area = "Explore" }) { Text("Browse the ecosystem") }
                     }
@@ -140,7 +170,9 @@ private fun Hub(catalog: Catalog, theme: String, setTheme: (String) -> Unit, ope
                     }
                     "Network" -> {
                         Title("Network")
-                        Snapshot(catalog.observation)
+                        Text("Both XL1 networks, read live from Oxyon's public API v1 every 30 seconds.")
+                        if (heads.isEmpty()) Snapshot(catalog.observation, failed)
+                        NETWORKS.forEach { net -> heads[net]?.let { LiveHead(it, now, openUrl, showProducers = true) } }
                         Link("Open Chain Viewer", "/xl1/", open)
                         api?.let { TextButton(onClick = { detailId = it.id }) { Text("Inspect the API example") } }
                     }
@@ -160,9 +192,9 @@ private fun Hub(catalog: Catalog, theme: String, setTheme: (String) -> Unit, ope
                             }
                         }
                         Text("Privacy", style = MaterialTheme.typography.titleMedium)
-                        Text("Browse without an account. Your theme stays on this device. External links open outside the app.")
+                        Text("Browse without an account. Your theme stays on this device. Network data is read from oxyon.io's public API; nothing about you is sent. External links open outside the app.")
                         Link("Company information", "/about/", open)
-                        Text("Oxyon · 0.1.0")
+                        Text("Oxyon · " + BuildConfig.VERSION_NAME)
                     }
                 }
             }
@@ -174,10 +206,37 @@ private fun Hub(catalog: Catalog, theme: String, setTheme: (String) -> Unit, ope
 private fun Title(value: String) = Text(value, style = MaterialTheme.typography.headlineLarge)
 
 @Composable
-private fun Snapshot(sample: Observation) {
+private fun LiveHead(head: Head, now: Long, openUrl: (String) -> Unit, showProducers: Boolean = false) {
+    val stale = now - head.generatedAtMs > STALE_AFTER_MS
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(if (stale) Color(0xFFB0893A) else Color(0xFF3FB27F)))
+                Text("XL1 " + networkName(head.network) + " · " + (if (stale) "Stale" else "Live"), style = MaterialTheme.typography.labelLarge)
+            }
+            Text("Block " + "%,d".format(head.height), style = MaterialTheme.typography.headlineMedium)
+            Text("Produced " + ago(head.blockAtMs, now) + " by " + shortAddress(head.producer))
+            Text(head.blocksLastHour.toString() + " blocks in the last hour · " + head.activeProducersLastHour + " producers active")
+            if (showProducers && head.topLastHour.isNotEmpty()) {
+                Text("Top producers · last hour", style = MaterialTheme.typography.titleSmall)
+                head.topLastHour.take(3).forEachIndexed { i, p ->
+                    TextButton(onClick = { producerUrl(head.network, p.address)?.let(openUrl) }, contentPadding = PaddingValues(0.dp)) {
+                        Text("#" + (i + 1) + "  " + shortAddress(p.address) + "  ·  " + p.blocks + " blocks")
+                    }
+                }
+            }
+            Text("Source: oxyon.io API v1 · updated " + ago(head.generatedAtMs, now), style = MaterialTheme.typography.bodySmall)
+            blockUrl(head.network, head.height)?.let { url -> OutlinedButton(onClick = { openUrl(url) }) { Text("Open this block on oxyon.io") } }
+        }
+    }
+}
+
+@Composable
+private fun Snapshot(sample: Observation, failed: Boolean = false) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("XL1 ${sample.network} · Archived observation", style = MaterialTheme.typography.labelLarge)
+            if (failed) Text("Live data unavailable (offline?). Showing a saved sample.", color = MaterialTheme.colorScheme.primary)
             Text("Block " + sample.height, style = MaterialTheme.typography.headlineMedium)
             Text("Observed " + sample.date)
             Text("Source: Oxyon Chain Viewer API fixture")
