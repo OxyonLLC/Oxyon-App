@@ -17,7 +17,8 @@ fun playUrl(pkg: String?): String? = pkg?.takeIf { PACKAGE.matches(it) }?.let { 
 fun validPackage(pkg: String?): String? = pkg?.takeIf { PACKAGE.matches(it) }
 
 data class Observation(val network: String, val height: Long, val date: String, val response: String)
-data class Catalog(val entries: List<Entry>, val observation: Observation)
+/** generatedAt = when the catalog's feed was generated (0 for a bundle built before feeds); a newer feed replaces it. */
+data class Catalog(val entries: List<Entry>, val observation: Observation, val generatedAt: Long = 0)
 
 fun loadCatalog(context: Context): Catalog {
     fun asset(name: String) = context.assets.open(name).bufferedReader().use { JSONObject(it.readText()) }
@@ -44,7 +45,8 @@ internal fun decodeCatalog(registry: JSONObject, snapshot: JSONObject): Catalog 
     val time = snapshot.getJSONObject("meta").getLong("generatedAt")
     val excerpt = JSONObject().put("net", snapshot.getString("net"))
         .put("head", JSONObject().put("n", height)).toString(2)
-    return Catalog(entries, Observation(net.replaceFirstChar { it.uppercaseChar() }, height, Instant.ofEpochMilli(time).toString(), excerpt))
+    return Catalog(entries, Observation(net.replaceFirstChar { it.uppercaseChar() }, height, Instant.ofEpochMilli(time).toString(), excerpt),
+        registry.optLong("generatedAt", 0))
 }
 
 // Build a fixed-origin URI from a simple site path. No authority, escapes, or traversal.
