@@ -76,3 +76,11 @@ The integrated Companion checkout was clean at f6522ad and its portable bundle v
   - `node tools/catalog.mjs`: 5 entries + fixture verified.
   - Seen on the emulator: Home live in light mode, Network in dark mode, airplane mode fallback. Medium_Phone AVD has a screen lock; use Pixel_10_Pro_XL.
 - **Not done / next:** physical phone, TalkBack, large text, rotation; Play listing, signing and the final app ID stay with the owner.
+
+## 2026-11-27: 0.3.0, extensible product registry (Claude, Phase E, owner-approved 2026-11-26)
+
+- **Registry v2.** `tools/catalog.mjs` builds `assets/registry.json` from one presentation table: id, category, status, action, and for products on the website registry (`src/data/ecosystem.json`, must be public and usable) their name, summary and page; site rows give their own name, description and a page that the script checks exists under `src/pages/`. Optional `android` (open when installed), `play` (Google Play listing when not installed), `announced:false` (shown only when that app is installed). Adding a product = one row + `node tools/catalog.mjs --write`.
+- **Entries (13):** Start here (Docs, Early access and testing), Apps (Oxyon Companion [unannounced], Oxyon Wallet, Oxyon Blitz, WinLEW), XL1 network (Explorer, Producer Observatory, Staking dashboard), Verification (Evidence Explorer), Build (XL1 OxyoNode, Free Oxyon API, chain head API).
+- **Explore** groups by category; the detail page shows Open <app> when installed, Get it on Google Play when listed, and always the oxyon.io page. `<queries>` declares the four Oxyon packages. `decodeCatalog` accepts v1 and v2; package names are validated.
+- **Verified:** `node tools/catalog.mjs` (13 entries); `:app:connectedDebugAndroidTest` 3/3 on Pixel_10_Pro_XL (API 36) with ANDROID_SERIAL pinned to the emulator; Explore screenshots; Companion opened from its detail page.
+- **Pending:** the producer guide (`/docs/start/run-a-producer/`, oxyon-io-site PR #128) becomes a Build row once merged; verified App Links wait for release signing; Play links for WinLEW and the Companion when they are listed.

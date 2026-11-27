@@ -76,12 +76,15 @@ class MainActivity : ComponentActivity() {
                 onSurfaceVariant = graphite,
                 secondaryContainer = champagne,
                 onSecondaryContainer = graphite)) {
-                Hub(catalog, theme, { theme = it; prefs.edit().putString("theme", it).apply() }, ::openPage, ::openUrl)
+                Hub(catalog, theme, { theme = it; prefs.edit().putString("theme", it).apply() }, ::openPage, ::openUrl, ::installed, ::launch)
             }
         }
     }
 
     private fun openPage(path: String) { openUrl(companyUrl(path) ?: return) }
+    /** Whether an Oxyon app is installed (packages declared in the manifest's <queries>). */
+    private fun installed(pkg: String?): Boolean = pkg != null && packageManager.getLaunchIntentForPackage(pkg) != null
+    private fun launch(pkg: String) { packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
 
     /** Only oxyon.io links built by companyUrl, blockUrl or producerUrl reach here. */
     private fun openUrl(url: String) {
@@ -98,7 +101,9 @@ private val areas = listOf("Home" to Icons.Default.Home, "Explore" to Icons.Defa
     "Network" to Icons.Default.Info, "Community" to Icons.Default.Face, "Settings" to Icons.Default.Settings)
 
 @Composable
-private fun Hub(catalog: Catalog, theme: String, setTheme: (String) -> Unit, open: (String) -> Unit, openUrl: (String) -> Unit) {
+private fun Hub(catalog: Catalog, theme: String, setTheme: (String) -> Unit, open: (String) -> Unit, openUrl: (String) -> Unit,
+                installed: (String?) -> Boolean = { false }, launch: (String) -> Unit = {}) {
+    val visible = catalog.entries.filter { it.announced || installed(it.android) }
     // Live heads for both networks, refreshed every 30 s while the app is open. null = not read yet or failed.
     val heads = remember { mutableStateMapOf<String, Head>() }
     var failed by remember { mutableStateOf(false) }
@@ -147,6 +152,9 @@ private fun Hub(catalog: Catalog, theme: String, setTheme: (String) -> Unit, ope
                         Text(catalog.observation.response, fontFamily = FontFamily.Monospace)
                         Text("Coverage: Mainnet and Sequence. Usage limits and service guarantees are unconfirmed.")
                     }
+                    // Installed: open it. Not installed but on Google Play: offer the listing. Always: the page on oxyon.io.
+                    if (installed(detail.android)) Button(onClick = { launch(detail.android!!) }) { Text("Open " + detail.name) }
+                    else playUrl(detail.play)?.let { url -> Button(onClick = { openUrl(url) }) { Text("Get it on Google Play") } }
                     Link(detail.action, detail.path, open)
                 } else when (area) {
                     "Home" -> {
@@ -159,11 +167,16 @@ private fun Hub(catalog: Catalog, theme: String, setTheme: (String) -> Unit, ope
                     }
                     "Explore" -> {
                         Title("Explore")
-                        catalog.entries.forEach { item ->
-                            OutlinedCard(onClick = { detailId = item.id }, modifier = Modifier.fillMaxWidth()) {
-                                Column(Modifier.padding(16.dp)) {
-                                    Text(item.name, style = MaterialTheme.typography.titleLarge)
-                                    Text(item.category + " · " + item.status)
+                        Text("Everything Oxyon builds, in one place. New projects appear here as they launch.")
+                        visible.groupBy { it.category }.forEach { (category, group) ->
+                            Text(category, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                            group.forEach { item ->
+                                OutlinedCard(onClick = { detailId = item.id }, modifier = Modifier.fillMaxWidth()) {
+                                    Column(Modifier.padding(16.dp)) {
+                                        Text(item.name, style = MaterialTheme.typography.titleLarge)
+                                        Text(item.description, style = MaterialTheme.typography.bodyMedium)
+                                        Text(item.status + if (installed(item.android)) " · Installed" else "", style = MaterialTheme.typography.labelLarge)
+                                    }
                                 }
                             }
                         }

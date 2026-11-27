@@ -14,7 +14,7 @@ class HubTest {
         ui.onNodeWithText("Example request").assertExists()
         ui.onNodeWithText("Back to Home").performClick()
         ui.onNodeWithText("Browse the ecosystem").performClick()
-        loadCatalog(ui.activity).entries.forEach { ui.onNodeWithText(it.name).assertExists() }
+        loadCatalog(ui.activity).entries.filter { it.announced }.forEach { ui.onNodeWithText(it.name).assertExists() }
         ui.onNodeWithContentDescription("Network").performClick()
         // Live when online, the archived sample when not: either way the Mainnet card is there.
         assertTrue(ui.onAllNodes(hasText("XL1 Mainnet ·", substring = true)).fetchSemanticsNodes().isNotEmpty())
