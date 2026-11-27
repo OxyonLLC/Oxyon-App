@@ -36,9 +36,22 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val catalog = loadCatalog(this)
+        // Bundled registry, then the last valid feed from cache (last-known-good), then at most one refresh per 6 h.
+        val bundled = loadCatalog(this)
+        val cache = FeedCache(filesDir)
+        val start = cache.read()?.takeIf { accepts(bundled.generatedAt, it) }?.let { merged(bundled, it) } ?: bundled
+        val registryPrefs = getSharedPreferences("registry", MODE_PRIVATE)
         val prefs = getSharedPreferences("appearance", MODE_PRIVATE)
         setContent {
+            var catalog by remember { mutableStateOf(start) }
+            LaunchedEffect(Unit) {
+                val now = System.currentTimeMillis()
+                if (refreshDue(registryPrefs.getLong("lastAttemptAt", 0), now)) {
+                    registryPrefs.edit().putLong("lastAttemptAt", now).apply()
+                    val fresh = withContext(Dispatchers.IO) { refreshCatalog(catalog, bundled, cache) }
+                    if (fresh != null) catalog = fresh
+                }
+            }
             var theme by remember { mutableStateOf(prefs.getString("theme", "System") ?: "System") }
             val dark = theme == "Dark" || (theme == "System" && isSystemInDarkTheme())
             val graphite = Color(0xFF151719)
