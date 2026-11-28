@@ -110,6 +110,16 @@ fun blockUrl(net: String, height: Long): String? =
  * The same block on XYO's explorer, by hash: /xl1/{net}/block/{64 hex}. Verified 2026-11-28 for both networks
  * (Mainnet 2,222,224 and Sequence 819,068 rendered with the hashes oxyon.io reported). Built from checked parts only.
  */
+/**
+ * XYO Network's own sites, for "what is XL1 and who makes it". Fixed links only, never built from data; openUrl allows
+ * exactly these besides oxyon.io and XYO explorer block pages. Oxyon is independent of XYO Network.
+ */
+val XYO_LINKS = listOf(
+    "XYO Network" to "https://xyo.network/",
+    "XYO's documentation" to "https://docs.xyo.network/",
+    "XYO's explorer" to "$XYO_EXPLORER_ORIGIN/",
+)
+
 fun xyoBlockUrl(net: String, hash: String): String? =
     if (net in NETWORKS && HEX64.matches(hash)) "$XYO_EXPLORER_ORIGIN/xl1/$net/block/$hash" else null
 

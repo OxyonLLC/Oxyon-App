@@ -41,6 +41,9 @@ class HubTest {
         assertEquals("https://explore.xyo.network/xl1/sequence/block/$h", xyoBlockUrl("sequence", h))
         listOf("", h.dropLast(1), h + "0", h.uppercase() + "z", "$h/../x", "${h.take(63)}g").forEach { assertNull(xyoBlockUrl("mainnet", it)) }
         assertNull(xyoBlockUrl("testnet", h))
+        // "What is XL1?": fixed XYO links only, all https on XYO's own domains; the guide links are valid oxyon.io paths.
+        assertEquals(listOf("https://xyo.network/", "https://docs.xyo.network/", "https://explore.xyo.network/"), XYO_LINKS.map { it.second })
+        listOf("/docs/start/getting-started/", "/xl1/producers/", "/docs/start/run-a-producer/").forEach { assertNotNull(companyUrl(it)) }
     }
 
     /** The live decoder, checked on the bundled observation dressed as a v1 answer. */
