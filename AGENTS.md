@@ -1,5 +1,7 @@
 # Oxyon Android working agreements
 
+**Read docs/OPERATING-BRIEF.md first.** It sets the priorities for all work here: more things a stranger can verify in under 2 minutes without trusting us; Built / Public / Usable kept distinct; no over-claiming; security before features.
+
 Read README.md and docs/handoff.md before changing a feature. Update the handoff alongside each milestone with evidence, verification results, pending work and product decisions.
 
 Work within this project. Owner authorization covers local Android foundation development and testing. Website deployments, provider accounts, production requests that write data, Play Console, release signing and changes to siblings require separate approval.
