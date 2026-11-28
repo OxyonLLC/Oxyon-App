@@ -99,13 +99,13 @@ class MainActivity : ComponentActivity() {
     private fun installed(pkg: String?): Boolean = pkg != null && packageManager.getLaunchIntentForPackage(pkg) != null
     private fun launch(pkg: String) { packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
 
-    /** Only oxyon.io links built by companyUrl, blockUrl or producerUrl reach here. */
+    /** Only oxyon.io links built by companyUrl, blockUrl or producerUrl, and XYO explorer block links built by xyoBlockUrl, reach here. */
     private fun openUrl(url: String) {
-        if (!url.startsWith("$API_ORIGIN/")) return
+        if (!url.startsWith("$API_ORIGIN/") && !url.startsWith("$XYO_EXPLORER_ORIGIN/xl1/")) return
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(this, "No browser available to open oxyon.io.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "No browser available to open the link.", Toast.LENGTH_LONG).show()
         }
     }
 }
@@ -244,7 +244,7 @@ private fun LiveHead(head: Head, now: Long, openUrl: (String) -> Unit, showProdu
             Text("Produced " + ago(head.blockAtMs, now) + " by " + shortAddress(head.producer))
             Text(head.blocksLastHour.toString() + " blocks in the last hour · " + head.activeProducersLastHour + " producers active")
             if (showProducers && head.topLastHour.isNotEmpty()) {
-                Text("Top producers · last hour", style = MaterialTheme.typography.titleSmall)
+                Text("Top producers · last hour · Oxyon's count", style = MaterialTheme.typography.titleSmall)
                 head.topLastHour.take(3).forEachIndexed { i, p ->
                     TextButton(onClick = { producerUrl(head.network, p.address)?.let(openUrl) }, contentPadding = PaddingValues(0.dp)) {
                         Text("#" + (i + 1) + "  " + shortAddress(p.address) + "  ·  " + p.blocks + " blocks")
@@ -253,6 +253,10 @@ private fun LiveHead(head: Head, now: Long, openUrl: (String) -> Unit, showProdu
             }
             Text("Source: oxyon.io API v1 · updated " + ago(head.generatedAtMs, now), style = MaterialTheme.typography.bodySmall)
             blockUrl(head.network, head.height)?.let { url -> OutlinedButton(onClick = { openUrl(url) }) { Text("Open this block on oxyon.io") } }
+            xyoBlockUrl(head.network, head.hash)?.let { url ->
+                Text("Don't take our word for it: XYO's explorer is a source Oxyon does not run. The same block there should show the same height, hash and producer.", style = MaterialTheme.typography.bodySmall)
+                OutlinedButton(onClick = { openUrl(url) }) { Text("Check this block on XYO's explorer") }
+            }
         }
     }
 }

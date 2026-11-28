@@ -84,3 +84,24 @@ The integrated Companion checkout was clean at f6522ad and its portable bundle v
 - **Explore** groups by category; the detail page shows Open <app> when installed, Get it on Google Play when listed, and always the oxyon.io page. `<queries>` declares the four Oxyon packages. `decodeCatalog` accepts v1 and v2; package names are validated.
 - **Verified:** `node tools/catalog.mjs` (13 entries); `:app:connectedDebugAndroidTest` 3/3 on Pixel_10_Pro_XL (API 36) with ANDROID_SERIAL pinned to the emulator; Explore screenshots; Companion opened from its detail page.
 - **Pending:** the producer guide (`/docs/start/run-a-producer/`, oxyon-io-site PR #128) becomes a Build row once merged; verified App Links wait for release signing; Play links for WinLEW and the Companion when they are listed.
+
+## 2026-11-28: 0.5.0, an independent check for every live block (Claude, owner: "lets go")
+
+Operating brief (docs/OPERATING-BRIEF.md) applied: before this, every number on Home and Network came from oxyon.io and the
+only check opened oxyon.io's own explorer, so an outsider could only check us against ourselves.
+
+- **New outsider check:** under each live head, "Check this block on XYO's explorer" opens
+  `https://explore.xyo.network/xl1/{net}/block/{hash}`, a source Oxyon does not run, with a one-line explanation. The head
+  now keeps its 64-hex hash (`decodeHead` refuses a head without one, so a malformed answer falls back to the archive).
+  `xyoBlockUrl` builds the link only from a known network and a valid hash; `openUrl` allows exactly that origin and path
+  besides oxyon.io.
+- **Labelled, not claimed:** "Top producers · last hour · Oxyon's count" (Oxyon's own aggregate; no independent check yet).
+- **Verified:** unit 7/7; connected 3/3 on Pixel_10_Pro_XL (new assertions: exact URLs for both networks, 6 malformed
+  hashes and an unknown network refused, decoded hash length). On the emulator the button appears under Mainnet block
+  2,222,262 and hands off to the browser (the emulator's Chrome stopped at its first-run screen, which was not accepted).
+  The same URL opened on desktop shows "Block 2222262" with producer `7bbf96a1…8f8581`, the producer oxyon.io reported.
+  Both networks' URL pattern checked live the same day (Mainnet 2,222,224; Sequence 819,068).
+- **Not proven by this:** that the chain is correct (two independent sources agreeing is consistency, not proof); the
+  hourly pace and producer counts (Oxyon's aggregates); the archived fallback (still labelled archived).
+- Debug APK: `releases/oxyon-hub-android/debug-0.5.0-20261128/`. Still off the Play Store (owner: ~30 days of testing,
+  to ~2026-12-26).
