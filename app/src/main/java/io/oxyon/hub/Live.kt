@@ -14,6 +14,7 @@ data class Producer(val address: String, val blocks: Int)
 data class Head(
     val network: String,        // "mainnet" | "sequence"
     val height: Long,
+    val hash: String,           // 64-hex block hash: the key for checking this block anywhere else
     val producer: String,       // 40-hex signing address of the block's producer
     val blockAtMs: Long,        // when the head block was produced
     val generatedAtMs: Long,    // when Oxyon's observer produced this answer
@@ -24,12 +25,15 @@ data class Head(
 )
 
 const val API_ORIGIN = "https://oxyon.io"
+/** XYO's own XL1 explorer: a source Oxyon does not run, for checking a block independently of oxyon.io. */
+const val XYO_EXPLORER_ORIGIN = "https://explore.xyo.network"
 const val HEAD_SCHEMA = "oxyon.xl1.api.head.v1"
 /** A head older than this is shown as stale (the chain makes a block every few seconds). */
 const val STALE_AFTER_MS = 5 * 60_000L
 val NETWORKS = listOf("mainnet", "sequence")
 
 private val HEX40 = Regex("[0-9a-f]{40}")
+private val HEX64 = Regex("[0-9a-f]{64}")
 
 /** Decodes one v1 head answer; throws on anything that is not a well-formed head for the asked network. */
 internal fun decodeHead(body: JSONObject, expectNet: String): Head {
@@ -42,6 +46,8 @@ internal fun decodeHead(body: JSONObject, expectNet: String): Head {
     require(HEX40.matches(producer)) { "producer address" }
     val height = head.getLong("n")
     require(height > 0)
+    val hash = head.optString("hash").lowercase()
+    require(HEX64.matches(hash)) { "block hash" }
     val producers = body.optJSONObject("producers")
     val last1h = producers?.optJSONArray("last1h")
     val top = buildList {
@@ -52,7 +58,7 @@ internal fun decodeHead(body: JSONObject, expectNet: String): Head {
         }
     }.sortedByDescending { it.blocks }
     return Head(
-        network = net, height = height, producer = producer,
+        network = net, height = height, hash = hash, producer = producer,
         blockAtMs = head.optLong("epoch"), generatedAtMs = meta.optLong("generatedAt", body.optLong("generatedAt")),
         blocksLastHour = body.optJSONObject("pace")?.optInt("last1h") ?: 0,
         activeProducersLastHour = producers?.optInt("active1h") ?: top.size,
@@ -99,6 +105,13 @@ fun ago(ms: Long, now: Long = System.currentTimeMillis()): String {
  */
 fun blockUrl(net: String, height: Long): String? =
     if (net in NETWORKS && height > 0) "$API_ORIGIN/xl1/chain/?block=$height&net=$net" else null
+
+/**
+ * The same block on XYO's explorer, by hash: /xl1/{net}/block/{64 hex}. Verified 2026-11-28 for both networks
+ * (Mainnet 2,222,224 and Sequence 819,068 rendered with the hashes oxyon.io reported). Built from checked parts only.
+ */
+fun xyoBlockUrl(net: String, hash: String): String? =
+    if (net in NETWORKS && HEX64.matches(hash)) "$XYO_EXPLORER_ORIGIN/xl1/$net/block/$hash" else null
 
 fun producerUrl(net: String, address: String): String? =
     if (net in NETWORKS && HEX40.matches(address)) "$API_ORIGIN/xl1/producer/?a=$address&net=$net" else null

@@ -35,6 +35,12 @@ class HubTest {
         assertEquals("https://oxyon.io/xl1/chain/?block=42&net=sequence", blockUrl("sequence", 42))
         listOf("x&net=evil", a.uppercase() + "z", "", a + "0").forEach { assertNull(producerUrl("mainnet", it)) }
         assertNull(producerUrl("testnet", a)); assertNull(blockUrl("mainnet", 0)); assertNull(blockUrl("evil", 5))
+        // The independent check: XYO's explorer, by hash, from checked parts only.
+        val h = "af30e998270f1cc060f1ec93446b3f36bcd537f8f0d9465870d14701ce720285"
+        assertEquals("https://explore.xyo.network/xl1/mainnet/block/$h", xyoBlockUrl("mainnet", h))
+        assertEquals("https://explore.xyo.network/xl1/sequence/block/$h", xyoBlockUrl("sequence", h))
+        listOf("", h.dropLast(1), h + "0", h.uppercase() + "z", "$h/../x", "${h.take(63)}g").forEach { assertNull(xyoBlockUrl("mainnet", it)) }
+        assertNull(xyoBlockUrl("testnet", h))
     }
 
     /** The live decoder, checked on the bundled observation dressed as a v1 answer. */
@@ -44,6 +50,7 @@ class HubTest {
         val head = decodeHead(body, "mainnet")
         assertEquals(2089157L, head.height)
         assertEquals(40, head.producer.length)
+        assertEquals(64, head.hash.length)
         assertTrue(head.topLastHour.zipWithNext().all { (x, y) -> x.blocks >= y.blocks })
         assertThrows(IllegalArgumentException::class.java) { decodeHead(body, "sequence") }
         body.getJSONObject("meta").put("schema", "something.else")
