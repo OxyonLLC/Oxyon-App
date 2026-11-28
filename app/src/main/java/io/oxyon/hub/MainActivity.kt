@@ -101,7 +101,7 @@ class MainActivity : ComponentActivity() {
 
     /** Only oxyon.io links built by companyUrl, blockUrl or producerUrl, and XYO explorer block links built by xyoBlockUrl, reach here. */
     private fun openUrl(url: String) {
-        if (!url.startsWith("$API_ORIGIN/") && !url.startsWith("$XYO_EXPLORER_ORIGIN/xl1/")) return
+        if (!url.startsWith("$API_ORIGIN/") && !url.startsWith("$XYO_EXPLORER_ORIGIN/xl1/") && XYO_LINKS.none { it.second == url }) return
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
         } catch (_: ActivityNotFoundException) {
@@ -201,6 +201,7 @@ private fun Hub(catalog: Catalog, theme: String, setTheme: (String) -> Unit, ope
                         NETWORKS.forEach { net -> heads[net]?.let { LiveHead(it, now, openUrl, showProducers = true) } }
                         Link("Open Chain Viewer", "/xl1/", open)
                         api?.let { TextButton(onClick = { detailId = it.id }) { Text("Inspect the API example") } }
+                        LearnXl1(open, openUrl)
                     }
                     "Community" -> {
                         Title("Community")
@@ -224,6 +225,24 @@ private fun Hub(catalog: Catalog, theme: String, setTheme: (String) -> Unit, ope
                     }
                 }
             }
+        }
+    }
+}
+
+/** "What is XL1?": from watching the numbers to understanding them, and the way to XYO Network. Details live on the web. */
+@Composable
+private fun LearnXl1(open: (String) -> Unit, openUrl: (String) -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("EVER WONDERED WHAT THIS IS?", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text("What is XL1?", style = MaterialTheme.typography.titleLarge)
+            Text("XL1 is XYO Network's blockchain. Block producers, computers that take turns adding blocks, build it. The numbers above are its two networks: Mainnet, and Sequence for testing.")
+            Link("What is XL1? Oxyon's beginner guide", "/docs/start/getting-started/", open)
+            Link("Discover block producers", "/xl1/producers/", open)
+            Link("Run your own producer", "/docs/start/run-a-producer/", open)
+            Text("From XYO Network, the team that makes XL1:", style = MaterialTheme.typography.titleSmall)
+            XYO_LINKS.forEach { (label, url) -> OutlinedButton(onClick = { openUrl(url) }) { Text("$label  ↗") } }
+            Text("Oxyon is independent: not affiliated with, sponsored by or endorsed by XYO Network. Running a producer is optional and free to learn about; nothing here asks you to buy anything.", style = MaterialTheme.typography.bodySmall)
         }
     }
 }

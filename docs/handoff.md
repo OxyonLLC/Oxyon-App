@@ -105,3 +105,15 @@ only check opened oxyon.io's own explorer, so an outsider could only check us ag
   hourly pace and producer counts (Oxyon's aggregates); the archived fallback (still labelled archived).
 - Debug APK: `releases/oxyon-hub-android/debug-0.5.0-20261128/`. Still off the Play Store (owner: ~30 days of testing,
   to ~2026-12-26).
+
+## 2026-11-28: 0.6.0, "What is XL1?" on the Network tab (Claude, owner request)
+
+Owner: bring back a "What is XL1" so users know what XYO is and how to get to them (as on Oxy's Explore tab).
+- New card under the live networks: what XL1 is (XYO Network's blockchain, built by block producers; Mainnet and
+  Sequence), Oxyon's guides (getting started, producers, run a producer), and XYO Network's own sites
+  (xyo.network, docs.xyo.network, explore.xyo.network). Ends with "Oxyon is independent: not affiliated with,
+  sponsored by or endorsed by XYO Network" and "nothing here asks you to buy anything".
+- XYO links are a fixed list (`XYO_LINKS`), never built from data; `openUrl` allows exactly those besides oxyon.io
+  and XYO explorer block pages. All six destinations answered 200 on 2026-11-28.
+- Verified: unit 7/7, connected 3/3 (new assertions: the exact XYO list, the three guide paths are valid company
+  paths); card checked on Pixel_10_Pro_XL. APK `releases/oxyon-hub-android/debug-0.6.0-20261128/`.
