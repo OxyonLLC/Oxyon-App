@@ -10,10 +10,10 @@ class HubTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
     @Test fun offlineJourney() {
-        ui.onNodeWithText("Explore the chain head API").performClick()
+        ui.onNodeWithText("Explore the chain head API").performScrollTo().performClick()
         ui.onNodeWithText("Example request").assertExists()
         ui.onNodeWithText("Back to Home").performClick()
-        ui.onNodeWithText("Browse the ecosystem").performClick()
+        ui.onNodeWithText("Browse the ecosystem").performScrollTo().performClick()
         loadCatalog(ui.activity).entries.filter { it.announced }.forEach { ui.onNodeWithText(it.name).assertExists() }
         ui.onNodeWithContentDescription("Network").performClick()
         // Live when online, the archived sample when not: either way the Mainnet card is there.

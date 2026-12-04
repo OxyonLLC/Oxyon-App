@@ -117,3 +117,57 @@ Owner: bring back a "What is XL1" so users know what XYO is and how to get to th
   and XYO explorer block pages. All six destinations answered 200 on 2026-11-28.
 - Verified: unit 7/7, connected 3/3 (new assertions: the exact XYO list, the three guide paths are valid company
   paths); card checked on Pixel_10_Pro_XL. APK `releases/oxyon-hub-android/debug-0.6.0-20261128/`.
+
+## 2026-11-28 · 0.7.0 internal Android visual refinement
+
+**Verification gain.** Home puts the catalog within one tap. Each live head groups its source, UTC observation time and independent XYO comparison ahead of producer rankings. Mainnet and Sequence report failed refreshes separately. An old observation retains its timestamp and proof limits.
+
+**Recoverable starting point.** Clean 0.6.0 commit 57620c9. The pre-edit archive is .local/baselines/hub-0.6.0-57620c9.zip. The matching saved APK hash and original assessment are in the [internal review](polish/review.md).
+
+**Product decisions.** Use the kit’s existing flat horizontal lockup for the introduction and preserve the normal metallic launcher symbol. The Android 13+ themed layer uses the kit’s flat symbol. Use Android typography and the existing Material dependencies. Keep product maturity in the registry, package visibility local, and signup in the existing form. Direct Google Play handoffs require a reviewed listing. The public Blitz listing returned 404, so its Beta detail uses the verified product page. The tested Wallet listing returned 200. No provider or catalog changes were deployed.
+
+**Executed.** assembleDebug, testDebugUnitTest (7/7), lintDebug (0 errors, 12 warnings) and connectedDebugAndroidTest (5/5) completed. Catalog verification matched 12 public entries, one installed-only entry and the archived fixture. The standalone Kotlin catalog check passed. Emulator checks used Pixel_10_Pro_XL API 37 with live and offline data, 200% type at 320 dp, large landscape, dark theme, Back and disabled animator duration. See the [paired screenshots](polish/gallery.html), [design system](polish/design-system.md), [destinations](polish/destinations.txt) and [individual startup and memory samples](polish/benchmark.txt).
+
+**Performance.** Six alternating cold-launch samples per APK gave medians of 3,800 ms for 0.6.0 and 4,176 ms for 0.7.0 (+9.9%). Median PSS was 67.2 and 66.8 MiB respectively. Physical-device startup, battery impact and TalkBack listening remain pending.
+
+**Artifact.** releases/oxyon-hub-android/debug-0.7.0-20261128/oxyon-hub-0.7.0-debug.apk within this checkout. SHA-256 8faf8ba215acc2d5babf43714f2b8e7b44912c029d0cc20e8d14f34d537231ad. Android build-tools verified the debug signature, package io.oxyon.hub, code 7, min SDK 26 and target 36. This is a local internal build. Physical-device and public distribution decisions remain with the owner.
+
+**Network recovery follow-up.** On the API 37 emulator, real connectivity loss retained the last Mainnet observation, recovery restored Live, and a fresh head rendered with 1,800–2,000 ms injected latency. The independent block button reached Chrome first-run and Android Back returned to Home. The final [runtime check record](polish/conditions/checks.txt) and [failure-state screenshot](polish/conditions/failed-refresh.png) accompany the review.
+
+## 2026-11-29 · 0.8.0 Home design checkpoint
+
+Home opens with a full-width graphite cover, the approved metallic symbol, the company line and a full-width catalog action. The block height, status, source and timestamp now sit directly on the page. Live observations retain both explorer links. Scope for this checkpoint was Home. Compare the [actual emulator screens](home-0.8/comparison.png).
+
+The prior working source was saved in .local/baselines/hub-0.7.0-before-editorial.zip. assembleDebug, lintDebug, 7 unit tests and 5 connected tests passed. The 0.8.0 APK installed on the Pixel emulator; offline Home, Browse and return to Home were checked. Physical phone, startup comparison and large-font appearance for this checkpoint remain unverified.
+
+Shared release folder: ../../releases/oxyon-hub-android/debug-0.8.0-20261129/. APK SHA-256: 17004052578fdd232c08183c237e4a4222a009687d971e847f1d861d76dc2e60. Shared and project copies matched.
+
+## 2026-11-29 · 0.9.0 Explore and Network
+
+Explore uses a graphite masthead and a ruled directory grouped by registry category, with availability beside each product. Network now has Mainnet and Sequence selectors, prominent block heights and the existing verification links. The pre-edit 0.8 source snapshot is in .local/baselines/hub-0.8.0-before-directory.zip.
+
+assembleDebug, lintDebug, seven unit tests and five connected tests passed. Both selectors were exercised on the Pixel emulator. [Explore and Network captures](explore-network-0.9/preview.png). Physical-device appearance and performance were not measured for this build.
+
+Shared release: ../../releases/oxyon-hub-android/debug-0.9.0-20261129/oxyon-hub-0.9.0-debug.apk. SHA-256 d005d6bff725739fca40a797bae94481dad7fc9d2cf60a874504d161f8a19199. Project and shared APK hashes matched.
+
+## 2026-11-29 · 0.9.1 Explore category tables
+
+Owner feedback identified ambiguous category boundaries in the flat directory. Each registry category now encloses its rows and tinted heading in a separate bordered table. Evidence Explorer displays Oxyon beside its access status. Scrolled through XL1 network to Verification and Build on the emulator and opened Evidence Explorer from its table. [Screenshot](explore-0.9.1/groups.png).
+
+assembleDebug, lintDebug, seven unit tests and five connected tests passed. Physical-phone review is pending. Shared release: ../../releases/oxyon-hub-android/debug-0.9.1-20261129/oxyon-hub-0.9.1-debug.apk. SHA-256 2562b392afea706b14afc98e5b4d1a9f8b5a272ed6991be0f2a9a185ebb3beb2.
+
+## 2026-11-29 · 0.10.0 grouped screens
+
+Explore's bordered tables and inset headings now organize Home, Community, Settings, Network and registry details. Home keeps the graphite identity cover and places browsing and network observations in their own tables. Network keeps observation time with the block and separates verification, producer rankings and educational sources. Details group access with its destinations and separate API examples from archived responses.
+
+Assemble, lint, 7 unit tests and 5 connected tests passed on the final revision (emulator for connected checks). Captured Home, Community, light/dark Settings, Network and Evidence Explorer details. [Preview](grouped-0.10/preview.png). Physical-phone review remains pending. The 0.9.1 source checkpoint is in .local/baselines/hub-0.9.1-grouped-ui.zip.
+
+Shared release: ../../releases/oxyon-hub-android/debug-0.10.0-20261129/oxyon-hub-0.10.0-debug.apk. Verified SHA-256 33cde08fb051ebbafd989a1a29a920e04b7f3cace4cccdeab959c4cd6f513127.
+
+## 2026-11-29 · 0.10.1 large-text network selector
+
+The 0.10.0 emulator review exercised all five tabs at 320 dp and 200% type, disabled animations, dark preference persistence, landscape Explore, details and Back. The Sequence label broke mid-word in its narrow chip. 0.10.1 allows the entire selector chip to move to the next line. Confirmed both labels fit on one line each and tapping Sequence displayed the testing network on the compact emulator. [Selector screenshot](grouped-0.10/responsive/network-selector-0.10.1.png).
+
+Six offline cold launches per build on the same Pixel emulator produced median activity launch times of 3053.5 ms (0.9.1) and 2976.5 ms (0.10.0). Median proportional memory was 68.4 and 68.5 MiB respectively. [Samples and conditions](grouped-0.10/benchmark.txt). The benchmark predates the selector patch.
+
+0.10.1 assembleDebug, lintDebug, 7 unit tests and 5 connected tests passed. Physical-device accessibility and performance are pending. Shared APK: ../../releases/oxyon-hub-android/debug-0.10.1-20261129/oxyon-hub-0.10.1-debug.apk. Verified SHA-256 9c91f7a918cc0c1e97ccfd33e693ac7e54b68a2aa0c4ba11dd4be410c02f535e.

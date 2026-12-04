@@ -10,3 +10,6 @@ companion-dev/
 companion-preview/
 docs/sprint-evidence/*.bundle
 brand/*.zip
+
+# Built APKs stay out of git; their SHA256SUMS files are committed as provenance
+releases/**/*.apk

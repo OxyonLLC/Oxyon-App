@@ -1,0 +1,11 @@
+<!-- Identity kit flat symbol, centered in the adaptive icon safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="900" android:viewportHeight="900">
+    <group android:translateX="185" android:translateY="172">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M246 8 C119 21 22 117 9 245 H157 L193 278 L157 312 H9 C23 439 120 535 246 548 V487 C157 476 94 420 73 367 H167 L252 278 L167 191 H74 C98 131 162 81 246 68 Z" />
+        <group android:scaleX="-1" android:translateX="530">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M246 8 C119 21 22 117 9 245 H157 L193 278 L157 312 H9 C23 439 120 535 246 548 V487 C157 476 94 420 73 367 H167 L252 278 L167 191 H74 C98 131 162 81 246 68 Z" />
+        </group>
+        <path android:fillColor="#FFFFFFFF" android:pathData="M9 264H139L154 278 139 292H9ZM521 264H391L376 278 391 292H521Z" />
+    </group>
+</vector>

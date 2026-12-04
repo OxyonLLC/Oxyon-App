@@ -1,0 +1,14 @@
+Pixel_10_Pro_XL, API 37; offline; alternating install blocks; one untimed launch then three force-stop/launch samples per block. Memory sampled three seconds after launch.
+version  cold_ms  PSS_KiB  RSS_KiB
+0.9.1  3145  69742  191420
+0.9.1  3153  69757  188904
+0.9.1  3380  69900  188636
+0.10.0  3091  70225  188592
+0.10.0  2807  70195  188020
+0.10.0  2657  70082  188040
+0.9.1  2751  70211  189732
+0.9.1  2828  70203  188416
+0.9.1  2962  70237  188304
+0.10.0  3102  70171  187152
+0.10.0  3029  70118  188732
+0.10.0  2924  70263  187464

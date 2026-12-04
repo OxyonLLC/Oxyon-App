@@ -1,0 +1,96 @@
+Starting: Intent { cmp=io.oxyon.hub/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.oxyon.hub/.MainActivity
+TotalTime: 3484
+WaitTime: 3487
+Complete
+Starting: Intent { cmp=io.oxyon.hub/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.oxyon.hub/.MainActivity
+TotalTime: 2427
+WaitTime: 2429
+Complete
+Starting: Intent { cmp=io.oxyon.hub/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.oxyon.hub/.MainActivity
+TotalTime: 2925
+WaitTime: 2999
+Complete
+Starting: Intent { cmp=io.oxyon.hub/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.oxyon.hub/.MainActivity
+TotalTime: 3202
+WaitTime: 3272
+Complete
+Starting: Intent { cmp=io.oxyon.hub/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.oxyon.hub/.MainActivity
+TotalTime: 2957
+WaitTime: 2962
+Complete
+Applications Memory Usage (in Kilobytes):
+Uptime: 571178 Realtime: 571178
+
+** MEMINFO in pid 5885 [io.oxyon.hub] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    12341    12288        0        0    14400    24464    18524     1363
+  Dalvik Heap     7064     6768        0        0    11076     8520     4260     4260
+ Dalvik Other     9115     4312        0        0    13976                           
+        Stack     1136     1136        0        0     1148                           
+    Other dev       14        0       12        0      168                           
+     .so mmap     3685      600      356        0    45780                           
+    .jar mmap     2106        0      112        0    44864                           
+    .apk mmap      143        0        0        0     1464                           
+    .ttf mmap      288        0        0        0      704                           
+    .dex mmap    21432    21424        0        0    21856                           
+    .oat mmap       50        0        0        0     2032                           
+    .art mmap     8876     8512        0        0    22688                           
+   Other mmap     2513        4       36        0     6800                           
+      Unknown      612      592        0        0     2028                           
+        TOTAL    69375    55636      516        0   188984    32984    22784     5623
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    15280                          33764
+         Native Heap:    12288                          14400
+                Code:    22968                         126780
+               Stack:     1136                           1148
+            Graphics:        0                              0
+       Private Other:     4480
+              System:    13223
+             Unknown:                                   12892
+ 
+           TOTAL PSS:    69375            TOTAL RSS:   188984      TOTAL SWAP (KB):        0
+ 
+ Objects
+               Views:        6         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       23        AssetManagers:        0
+       Local Binders:       19        Proxy Binders:       55
+       Parcel memory:        6         Parcel count:       24
+    Death Recipients:        0             WebViews:        0
+ 
+ Native Allocations
+                         Count                       Total(kB)
+                        ------                         ------
+   Bitmap (malloced):       12                           1460
+    Other (malloced):      267                             23
+ Other (nonmalloced):       75                             57
+ 
+ Shared Bitmaps
+                         Count                       Size(KB)
+                        ------                         ------
+              Mapped:        0                              0
+  (Enable debug.hwui.bitmap_ashmem_long_name sysprop to count unique bitmap allocations)
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
