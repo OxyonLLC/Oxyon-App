@@ -1,0 +1,36 @@
+# Unit tests + Android lint on pull requests to main. PREPARED, NOT ACTIVE until merged.
+# Private repository on the GitHub Free plan: Actions minutes come from the monthly allowance. Before merging,
+# confirm the organisation's Actions spending limit is $0 so this can never incur a charge (it then stops,
+# rather than bills, when the allowance runs out).
+# Deliberately NOT run on every push: pull requests only, path-filtered, superseded runs cancelled.
+# No signing keys, no release, no Play upload, no secrets; read-only token.
+name: android-checks
+on:
+  pull_request:
+    branches: [main]
+    paths: ['app/**', 'gradle/**', '*.gradle.kts', 'gradle.properties', 'gradlew', '.github/workflows/android-checks.yml']
+permissions:
+  contents: read
+concurrency:
+  group: android-checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit tests and lint (debug; no signing)
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug
+      - name: Keep the lint report when it fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-debug.html
+          retention-days: 7
