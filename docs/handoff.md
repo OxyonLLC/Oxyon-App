@@ -171,3 +171,9 @@ The 0.10.0 emulator review exercised all five tabs at 320 dp and 200% type, disa
 Six offline cold launches per build on the same Pixel emulator produced median activity launch times of 3053.5 ms (0.9.1) and 2976.5 ms (0.10.0). Median proportional memory was 68.4 and 68.5 MiB respectively. [Samples and conditions](grouped-0.10/benchmark.txt). The benchmark predates the selector patch.
 
 0.10.1 assembleDebug, lintDebug, 7 unit tests and 5 connected tests passed. Physical-device accessibility and performance are pending. Shared APK: ../../releases/oxyon-hub-android/debug-0.10.1-20261129/oxyon-hub-0.10.1-debug.apk. Verified SHA-256 9c91f7a918cc0c1e97ccfd33e693ac7e54b68a2aa0c4ba11dd4be410c02f535e.
+
+## 0.10.2 (2026-12-04): catalog-only rebuild
+The bundled offline catalog was regenerated from the live feed (OxyBlock rename; only that row changed). No other source change.
+0.10.2 / versionCode 13: assembleDebug, lintDebug (0 errors, 12 warnings), 7 unit tests and 5 connected tests (emulator-5554, Android 17) passed.
+Shared APK: ../../releases/oxyon-hub-android/debug-0.10.2-20261204/oxyon-hub-0.10.2-debug.apk. SHA-256 f527da0d7d63e6e57884eb9cdd86d9aa56f3fa9827a964dd2ccd0009fcc1b76a.
+The 0.10.1 APK and its checksum are unchanged. Branch feat/hub-0.7-to-0.10.1 (not merged to main; not on Play).
