@@ -1,7 +1,5 @@
-# Unit tests + Android lint on pull requests to main. PREPARED, NOT ACTIVE until merged.
-# Private repository on the GitHub Free plan: Actions minutes come from the monthly allowance. Before merging,
-# confirm the organisation's Actions spending limit is $0 so this can never incur a charge (it then stops,
-# rather than bills, when the allowance runs out).
+# Unit tests + Android lint on pull requests to main.
+# Public repository (since 2026-12-04): GitHub-hosted Actions minutes cost nothing.
 # Deliberately NOT run on every push: pull requests only, path-filtered, superseded runs cancelled.
 # No signing keys, no release, no Play upload, no secrets; read-only token.
 name: android-checks
