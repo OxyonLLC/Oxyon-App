@@ -14,6 +14,11 @@ data class Entry(val id: String, val name: String, val category: String, val des
 private val PACKAGE = Regex("[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+")
 /** A Play listing URL for a checked package name, or null. */
 fun playUrl(pkg: String?): String? = pkg?.takeIf { PACKAGE.matches(it) }?.let { "https://play.google.com/store/apps/details?id=$it" }
+// Public listing destinations reviewed alongside the catalog. A beta may have only a product page.
+private val reviewedPlayPackages = setOf("io.oxyon.wallet")
+internal fun reviewedListing(pkg: String?) = playUrl(pkg?.takeIf { it in reviewedPlayPackages })
+internal val reviewedPlayUrls = reviewedPlayPackages.mapNotNull(::playUrl).toSet()
+
 fun validPackage(pkg: String?): String? = pkg?.takeIf { PACKAGE.matches(it) }
 
 data class Observation(val network: String, val height: Long, val date: String, val response: String)

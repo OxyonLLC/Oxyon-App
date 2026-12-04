@@ -1,7 +1,7 @@
 {
   "version": 2,
   "schema": "oxyon.app.registry.v2",
-  "generatedAt": 1795796484043,
+  "generatedAt": 1796354721548,
   "source": "https://oxyon.io/app/registry.v2.json",
   "entries": [
     {
@@ -119,12 +119,12 @@
     },
     {
       "id": "oxyonode",
-      "name": "XL1 OxyoNode",
+      "name": "OxyBlock",
       "category": "Build",
-      "description": "Turn a Raspberry Pi into an XL1 block producer, with a dashboard and alerts.",
+      "description": "Turn a Raspberry Pi into an XL1 block producer, with a dashboard and alerts. Formerly XL1 OxyoNode.",
       "status": "Free, open source",
-      "path": "/docs/oxyonode/",
-      "action": "Read the OxyoNode guide",
+      "path": "/docs/oxyblock/",
+      "action": "Read the OxyBlock guide",
       "order": 9,
       "announced": true,
       "enabled": true

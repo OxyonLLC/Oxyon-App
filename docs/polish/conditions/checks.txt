@@ -1,0 +1,11 @@
+Real Mainnet observation retained and marked Last received after network cutoff.
+Next successful refresh restored Live.
+topResumedActivity=ActivityRecord{146414787 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t170}
+Android Back returned from browser handoff to Home.
+Emulator network profile before latency check: Current network status:
+  download speed:          0 bits/s (0.0 KB/s)
+  upload speed:            0 bits/s (0.0 KB/s)
+  minimum latency:  0 ms
+  maximum latency:  0 ms
+OK
+Live Mainnet rendered under injected network latency.

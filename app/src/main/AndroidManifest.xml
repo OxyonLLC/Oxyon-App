@@ -2,7 +2,7 @@
   <uses-permission android:name="android.permission.INTERNET"/>
   <!-- Android 11+: the Oxyon apps Explore may open when installed (registry.json android packages). -->
   <queries><package android:name="com.oxyon.companion"/><package android:name="io.oxyon.wallet"/><package android:name="io.oxyon.blitz"/><package android:name="co.winlew.app"/></queries>
-  <application android:label="Oxyon" android:icon="@mipmap/launcher" android:roundIcon="@mipmap/launcher" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+  <application android:label="Oxyon" android:icon="@mipmap/launcher" android:roundIcon="@mipmap/launcher" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@style/HubLaunchTheme">
     <activity android:name=".MainActivity" android:exported="true">
       <intent-filter>
         <action android:name="android.intent.action.MAIN"/>
