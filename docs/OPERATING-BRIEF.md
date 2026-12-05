@@ -26,7 +26,7 @@ A test must never produce a real external side effect unless it is an explicitly
 - **Clear inherited settings.** Tests unset channel/credential environment variables from the caller's shell and never load a real `.env`.
 - **Live integration is gated.** A real send needs an explicit opt-in flag, a private destination on an allowlist, and owner authorization for anything public.
 - **Every suite that can send has a regression test proving it cannot.**
-Why: on 2026-12-04 a monitoring test reached a real public ntfy topic, because one call used the global `fetch` and the test framework did not block the network.
+Why: a single call that bypasses an injected transport (for example, one that uses the global `fetch`) is enough to reach a live service when the test framework does not block the network.
 
 ## Default output style
 - Lead with the concrete next action and the verification gain.
