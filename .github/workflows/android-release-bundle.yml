@@ -1,0 +1,45 @@
+# Builds an UNSIGNED release bundle (.aab) for Google Play, on GitHub's machines (not on a producer host).
+# Manual or release/play-* branches only. No signing keys, no secrets, no Play upload: the owner signs
+# the bundle locally with the upload key, then uploads it in Play Console.
+name: android-release-bundle
+on:
+  workflow_dispatch:
+  push:
+    branches: ['release/play-*']
+permissions:
+  contents: read
+concurrency:
+  group: android-release-bundle-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit tests, release lint, unsigned release bundle
+        run: ./gradlew --no-daemon testReleaseUnitTest lintRelease bundleRelease
+      - name: Checksum
+        run: |
+          cd app/build/outputs/bundle/release
+          ls -l
+          sha256sum *.aab | tee SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oxyon-hub-release-aab-${{ github.sha }}
+          path: |
+            app/build/outputs/bundle/release/*.aab
+            app/build/outputs/bundle/release/SHA256SUMS
+          retention-days: 14
+      - name: Keep the lint report when it fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report-release
+          path: app/build/reports/lint-results-release.html
+          retention-days: 7
