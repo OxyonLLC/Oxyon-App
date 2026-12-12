@@ -9,8 +9,8 @@ android {
         applicationId = "io.oxyon.hub"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.10.2"
+        versionCode = 14
+        versionName = "0.10.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true; buildConfig = true }

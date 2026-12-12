@@ -203,7 +203,7 @@ private fun Hub(catalog: Catalog, theme: String, setTheme: (String) -> Unit, ope
                             }
                         }
                         "Community" -> {
-                            SectionCover("Community", "Connect with WinLEW or join an Oxyon testing program.")
+                            SectionCover("Community", "Connect with WinLEW, join an Oxyon testing program or visit the shop.")
                             SectionPanel("WinLEW") {
                                 Text("WinLEW is the community where Oxyon projects have been tried and tested.")
                                 Link("Meet WinLEW", "/winlew/", open)
@@ -211,6 +211,10 @@ private fun Hub(catalog: Catalog, theme: String, setTheme: (String) -> Unit, ope
                             SectionPanel("Early access") {
                                 Supporting("Choose which testing programs and project updates to hear about. Each program has its own access requirements.")
                                 Link("Updates and early access", "/form/", open)
+                            }
+                            SectionPanel("Shop") {
+                                Text("Oxyon shirts, hoodies and more. Coming soon.")
+                                Link("Visit the Oxyon shop", "/shop/", open)
                             }
                         }
                         "Settings" -> {
